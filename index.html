@@ -2031,10 +2031,8 @@ function renderItem(it) {
         '<button class="fb-opt' + ((fbPending && fbPending.fid === it.fid && fbPending.sel.has(o)) ? ' on' : '') + '" data-opt="' + o + '">' + o + '</button>').join('') + '</div>';
     case 'vetopts':
       return '<div class="fb-opts log-opts vet-opts' + (it.done ? ' done' : '') + '">' + ['Yes', 'Not now'].map(l => '<button class="fb-opt log-opt" data-vetchip="' + l + '"><span>' + l + '</span></button>').join('') + '</div>';
-    case 'vetcard': {
-      const o = VET_OPT; VET_OPT = 'Last 7 days'; const R = vbRange(); VET_OPT = o;
-      return '<div class="vc-card"><button class="vc-top" data-vc-open><span class="vc-ph"><img src="' + N2 + 'vb_archie.jpg" alt="Archie"></span><span class="vc-tt"><b>Archie’s Vet Brief</b><small>Last 7 days · ' + vbRng(R.s, R.e).replace('-', '–') + '</small></span><img class="vc-ch" src="' + N2 + 'chev.svg" alt=""></button>' +
-        '<div class="vc-btns"><button class="vc-b2 vc-view" data-vc-open>View Archie’s Vet Brief</button></div><img class="vc-sp" src="' + N2 + 'fig_star2.svg" alt=""></div>'; }
+    case 'vetcard':
+      return '<div class="fb-opts log-opts vet-opts"><button class="fb-opt log-opt" data-vc-open><span>View Archie’s Vet Brief</span></button></div>';
     case 'logopts':
       const lo = ([k, l, em]) => '<button class="fb-opt log-opt" data-logopt="' + l + '"><i class="lc-ico">' + em + '</i><span>' + l + '</span></button>';
       return '<div class="fb-opts log-opts">' + [[0, 1], [2], [3], [4]].map(r => '<div class="lo-row">' + r.map(i => lo(LOG_OPTS[i])).join('') + '</div>').join('') + '</div>';   // Figma rows: weight + food / potty / meds / other
@@ -2347,7 +2345,7 @@ function send(text) {
     const wReply = !logged ? null : (LOG_KIND || guessKind(text)) === 'weight' ? weightReply(text) : topicReply(topic, text);
     if (logged) saveLog(text);
     const items = q ? [ { type: 'ai', text: LOG_VIEW_TEXT, time: t }, { type: 'loglist' } ]
-      : [ { type: 'ai', text: r ? r.text : (wReply || (LOG_CHAT ? LOG_REPLY : NANNY_REPLY)), time: t } ];
+      : [ { type: 'ai', text: r && r.vet ? vetOfferText() : r ? r.text : (wReply || (LOG_CHAT ? LOG_REPLY : NANNY_REPLY)), time: t } ];
     if (r && r.vet) items.push({ type: 'vetcard' });
     if (r && r.clip) {
       const id = 'r' + (++replyClipSeq);
@@ -2364,6 +2362,7 @@ function send(text) {
 // ═══ Health-log Nanny Chat (opened from the report banner): a fresh thread, Nanny speaks first, anchored to the top ═══
 let LOG_CHAT = false, LOG_T = 0, LOG_SAVED = null;
 const LOG_GREETING = 'Hi! I’m here to help you keep Archie’s health log up to date. 🐾 Would you like to log the below?';
+const vetOfferText = () => { const o = VET_OPT; VET_OPT = 'Last 7 days'; const R = vbRange(); VET_OPT = o; const f = d => VET_M[d.getMonth()] + ' ' + d.getDate(); return 'Here’s Archie’s 7-day Vet Brief from ' + f(R.s) + ' - ' + f(R.e) + ', built from his trends and logs. You can download it or share it with your vet. 🩺'; };
 const LOG_CHIP_REPLIES = {   // what Nanny says after a prompt is tapped
   'Log Archie’s health': { text: 'Of course! Tap one above or type it below, like “Archie weighs 4.2 kg today.”' },
   'Yes': { text: 'Here’s Archie’s 7-day Vet Brief, built from his trends and logs. Tap below to view it. 🩺', vet: true },
