@@ -4100,7 +4100,7 @@ function vbBChart(D, m, idx) {   // responsive: the plot fills the card (30px ax
       '<path d="' + line + '" stroke="#8FBDD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" ' + ne + '/>' +
     '</svg>' + mk(pts[ih]) + mk(pts[il]) +
     tx(0, 21.51, Math.round(hi)) + tx(0, 64.71, Math.round(lo)) +
-    lab(pts[ih][0], 4.67, 'High ' + Math.round(hi) + ' (' + vbBd(day(ih)) + ')') + lab(pts[il][0], 76.87, 'Low ' + Math.round(lo0) + ' (' + vbBd(day(il)) + ')') +
+    lab(pts[ih][0], [4, 4.67, 7.67, 6.67][idx] || 4.67, 'High ' + Math.round(hi) + ' (' + vbBd(day(ih)) + ')') + lab(pts[il][0], 76.87, 'Low ' + Math.round(lo0) + ' (' + vbBd(day(il)) + ')') +
     '<div class="tk">' + ticks.map(i => '<span>' + vbBd(day(i)) + '</span>').join('') + '</div>' +
     '</div>';
 }
