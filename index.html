@@ -998,6 +998,7 @@ img { display: block; }
 .vc-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .vc-tt b { font-size: 14px; line-height: 20px; font-weight: 700; color: #434343; } .vc-tt small { font-size: 12px; line-height: 16px; color: #696969; }
 .vc-ch { width: 20px; height: 20px; opacity: .5; transform: rotate(-90deg); flex: none; }
 .vc-btns { display: flex; gap: 8px; } .vc-btns button { height: 36px; border-radius: 12px; font-size: 14px; line-height: 20px; font-weight: 700; color: #434343; }
+.vc-view { width: 100% !important; }
 .vc-b1 { width: 107px; border: 1px solid rgba(67,67,67,.3); background: #fff; } .vc-b2 { width: 105px; background: #F7CD3D; }
 .vc-sp { position: absolute; right: 8px; bottom: 8px; width: 20px; height: 20px; pointer-events: none; }
 .n2-bar { position: relative; box-sizing: border-box; height: 48px; margin: 0; border-radius: 40px; background: transparent; isolation: isolate; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -1396,17 +1397,18 @@ img { display: block; }
 .vbB-card .hd span { display: flex; flex-direction: column; align-items: flex-end; color: #434343; }
 .vbB-card .hd strong { font-size: 17px; line-height: 22px; font-weight: 700; margin-bottom: -2px; }
 .vbB-card .hd em { font-style: normal; font-size: 11px; line-height: 14px; height: 17px; }
-.vbB-ch { position: relative; width: 310px; height: 116px; flex: none; }
+.vbB-ch { position: relative; width: 100%; max-width: 100%; height: 116px; flex: none; }
 .vbB-ch > * { position: absolute; display: block; max-width: none; }
 .vbB-ch .im { height: 0; }
 .vbB-ch .in { position: absolute; }
-.vbB-ch .vbB-sv { position: absolute; display: block; }
+.vbB-ch .vbB-sv { position: absolute; display: block; left: 30px; right: 6px; width: calc(100% - 36px); top: 27.4px; height: 50.6px; overflow: visible; }
+.vbB-ch .mk2 { position: absolute; width: 9px; height: 9px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #5170D7; border: 2px solid #fff; box-sizing: content-box; }
 .vbB-ch .in img { display: block; width: 100%; height: 100%; max-width: none; }
 .vbB-ch .mk { width: 9px; height: 9px; }
 .vbB-ch .ar { height: 50.6px; }
 .vbB-ch .ar img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
 .vbB-ch .ax { font-size: 10px; line-height: 13px; color: #6E6E6E; white-space: nowrap; }
-.vbB-ch .tk { position: absolute; left: 30px; top: 103px; display: flex; gap: 51px; align-items: center; font-size: 10px; line-height: 13px; color: #6E6E6E; white-space: nowrap; }
+.vbB-ch .tk { position: absolute; left: 30px; right: 6px; top: 103px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; line-height: 13px; color: #6E6E6E; white-space: nowrap; }
 .vbB-ch .lb { font-size: 11px; line-height: 14px; font-weight: 700; color: #434343; white-space: pre; }
 
 /* Vet Brief: edit pet notes (design A inline / design B sheet) */
@@ -2032,7 +2034,7 @@ function renderItem(it) {
     case 'vetcard': {
       const o = VET_OPT; VET_OPT = 'Last 7 days'; const R = vbRange(); VET_OPT = o;
       return '<div class="vc-card"><button class="vc-top" data-vc-open><span class="vc-ph"><img src="' + N2 + 'vb_archie.jpg" alt="Archie"></span><span class="vc-tt"><b>Archie’s Vet Brief</b><small>Last 7 days · ' + vbRng(R.s, R.e).replace('-', '–') + '</small></span><img class="vc-ch" src="' + N2 + 'chev.svg" alt=""></button>' +
-        '<div class="vc-btns"><button class="vc-b1" data-vc-share>Share</button><button class="vc-b2" data-vc-dl>Download</button></div><img class="vc-sp" src="' + N2 + 'fig_star2.svg" alt=""></div>'; }
+        '<div class="vc-btns"><button class="vc-b2 vc-view" data-vc-open>View Archie’s Vet Brief</button></div><img class="vc-sp" src="' + N2 + 'fig_star2.svg" alt=""></div>'; }
     case 'logopts':
       const lo = ([k, l, em]) => '<button class="fb-opt log-opt" data-logopt="' + l + '"><i class="lc-ico">' + em + '</i><span>' + l + '</span></button>';
       return '<div class="fb-opts log-opts">' + [[0, 1], [2], [3], [4]].map(r => '<div class="lo-row">' + r.map(i => lo(LOG_OPTS[i])).join('') + '</div>').join('') + '</div>';   // Figma rows: weight + food / potty / meds / other
@@ -2287,25 +2289,17 @@ function stopBubble() { clearTimeout(bubbleTimer); bubbleTimer = null; setBubble
 
 // ─── Keyboard (simulated iOS) ────────────────────────────────────────────────
 let shift = false;
-let KB_MODE = 'abc';   // 'num' = number keypad (the weight question), 'abc' = full keyboard
+let KB_MODE = 'abc', KB_USER = false;   // 'num' = the 123 page (numbers + symbols), 'abc' = letters; the 123 / ABC key switches
 const kbWantMode = () => (typeof LOG_CHAT !== 'undefined' && LOG_CHAT && LOG_TOPIC === 'Log weight') ? 'num' : 'abc';
 function renderKeyboard() {
-  if (KB_MODE === 'num') {   // iOS decimal pad: 1-9, ".", 0, delete
-    $kb.innerHTML = '<div class="kb-inner kb-num"><div class="kb-numgrid">' +
-      '123456789'.split('').map(d => '<button class="key" data-key="' + d + '"><b>' + d + '</b></button>').join('') +
-      '<button class="key" data-key="."><b>.</b></button><button class="key" data-key="0"><b>0</b></button>' +
-      '<button class="key sp" id="kb-del" aria-label="Delete"><svg width="24" height="18" viewBox="0 0 24 18" fill="none"><path d="M7.5 1.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13L1.3 9l6.2-7.5Z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><path d="m11.5 6 5 6m0-6-5 6" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></button>' +
-      '</div><div class="kb-home"></div></div>';
-    return;
-  }
-  const row = s => s.split('').map(ch => '<button class="key" data-key="' + ch + '">' + (shift ? ch.toUpperCase() : ch) + '</button>').join('');
+  const num = KB_MODE === 'num', row = s => s.split('').map(ch => '<button class="key" data-key="' + ch + '">' + (shift && !num ? ch.toUpperCase() : ch) + '</button>').join('');
   $kb.innerHTML = '<div class="kb-inner"><div class="kb-layout">' +
-    '<div class="kb-row r1">' + row('qwertyuiop') + '</div>' +
-    '<div class="kb-row r2">' + row('asdfghjkl') + '</div>' +
-    '<div class="kb-row r3">' + row('zxcvbnm') + '</div>' +
-    '<button class="key sp' + (shift ? ' on' : '') + '" id="kb-shift" aria-label="Shift"><svg width="20" height="19" viewBox="0 0 20 19" fill="' + (shift ? '#000' : 'none') + '"><path d="M10 1.5 1.6 10.2h4.6v7h7.6v-7h4.6L10 1.5Z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg></button>' +
+    '<div class="kb-row r1">' + row(num ? '1234567890' : 'qwertyuiop') + '</div>' +
+    '<div class="kb-row r2">' + row(num ? '-/:;()$&@"' : 'asdfghjkl') + '</div>' +
+    '<div class="kb-row r3"' + (num ? ' style="left:20.5%;right:20.5%"' : '') + '>' + row(num ? '.,?!\'' : 'zxcvbnm') + '</div>' +
+ (num ? '' : '<button class="key sp' + (shift ? ' on' : '') + '" id="kb-shift" aria-label="Shift"><svg width="20" height="19" viewBox="0 0 20 19" fill="' + (shift ? '#000' : 'none') + '"><path d="M10 1.5 1.6 10.2h4.6v7h7.6v-7h4.6L10 1.5Z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg></button>') +
     '<button class="key sp" id="kb-del" aria-label="Delete"><svg width="24" height="18" viewBox="0 0 24 18" fill="none"><path d="M7.5 1.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13L1.3 9l6.2-7.5Z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 5.5l6 7M17 5.5l-6 7" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></button>' +
-    '<button class="key sp txt" id="kb-abc">ABC</button>' +
+    '<button class="key sp txt" id="kb-abc">' + (num ? 'ABC' : '123') + '</button>' +
     '<button class="key txt" id="kb-space">space</button>' +
     '<button class="key sp txt" id="kb-return">return</button>' +
     '</div>' +
@@ -2320,7 +2314,7 @@ function setShift(v) {
   if (s) { s.classList.toggle('on', shift); s.querySelector('svg').setAttribute('fill', shift ? '#000' : 'none'); }
 }
 function openKeyboard() {
-  const km = kbWantMode(); if (km !== KB_MODE) { KB_MODE = km; renderKeyboard(); }   // number keypad when Nanny asks for the weight
+  const km = kbWantMode(); if (!KB_USER && km !== KB_MODE) { KB_MODE = km; renderKeyboard(); }   // 123 page when Nanny asks for the weight
   if (!$screen.classList.contains('kb-open')) {
     $screen.classList.add('kb-open');
     mqPos = 0; mqResumeAt = performance.now() + 600; $chips.scrollLeft = 0;
@@ -2372,7 +2366,7 @@ let LOG_CHAT = false, LOG_T = 0, LOG_SAVED = null;
 const LOG_GREETING = 'Hi! I’m here to help you keep Archie’s health log up to date. 🐾 Would you like to log the below?';
 const LOG_CHIP_REPLIES = {   // what Nanny says after a prompt is tapped
   'Log Archie’s health': { text: 'Of course! Tap one above or type it below, like “Archie weighs 4.2 kg today.”' },
-  'Yes': { text: 'Here’s Archie’s 7-day Vet Brief, built from his trends and logs. You can download it or share it with your vet. 🩺', vet: true },
+  'Yes': { text: 'Here’s Archie’s 7-day Vet Brief, built from his trends and logs. Tap below to view it. 🩺', vet: true },
   'Not now': { text: 'No problem! I’m here whenever you’d like to log something else.' },
   'Log weight': { text: 'How much did Archie weigh? You can enter it in lb or kg.' },
   'Log food & appetite': { text: 'Did Archie try a new food or eat more or less than usual? 🍽️\nSend a photo of his new kibble or its nutrition label, and I’ll log it.' },
@@ -2454,7 +2448,7 @@ function sendFromInput() {
     if (sel.length) { closeKeyboard(); finishFeedback(sel); }
     return;
   }
-  if (KB_MODE === 'num') { KB_MODE = 'abc'; renderKeyboard(); }   // the weight is answered: back to the full keyboard
+  KB_USER = false; if (KB_MODE !== 'abc') { KB_MODE = 'abc'; renderKeyboard(); }   // answered: back to letters
   send(t);
 }
 
@@ -2728,6 +2722,7 @@ $kb.addEventListener('mousedown', e => e.preventDefault());
 $kb.addEventListener('click', e => {
   const k = e.target.closest('[data-key]');
   if (k) { typeText(shift ? k.dataset.key.toUpperCase() : k.dataset.key); if (shift) setShift(false); return; }
+  if (e.target.closest('#kb-abc')) { KB_MODE = KB_MODE === 'num' ? 'abc' : 'num'; KB_USER = true; return renderKeyboard(); }
   if (e.target.closest('#kb-shift')) return setShift(!shift);
   if (e.target.closest('#kb-del')) { $input.value = $input.value.slice(0, -1); syncInput(); return; }
   if (e.target.closest('#kb-space')) return typeText(' ');
@@ -2762,7 +2757,7 @@ $screen.addEventListener('click', e => {
   const tg = BUBBLE_STYLE !== 'd1' && e.target.closest('.bubble.ai.can-toggle');
   if (tg) { e.stopPropagation(); setMsgOpen(tg.dataset.bmid, !openMsgs.has(tg.dataset.bmid)); return; }
   const lo = e.target.closest('[data-logopt]');
-  if (lo) { e.stopPropagation(); closeKeyboard(); LOG_KIND = LOG_KEYS[lo.dataset.logopt] || null; LOG_TOPIC = lo.dataset.logopt; send(lo.dataset.logopt); return; }
+  if (lo) { e.stopPropagation(); closeKeyboard(); LOG_KIND = LOG_KEYS[lo.dataset.logopt] || null; LOG_TOPIC = lo.dataset.logopt; send(lo.dataset.logopt); if (LOG_TOPIC === 'Log weight') setTimeout(openKeyboard, 350); return; }
   const vcp = e.target.closest('[data-vetchip]');
   if (vcp) { e.stopPropagation(); closeKeyboard(); chat.groups.forEach(g => g.items.forEach(it => { if (it.type === 'vetopts') it.done = true; })); send(vcp.dataset.vetchip); return; }
   if (e.target.closest('[data-vc-open], [data-vc-share], [data-vc-dl]')) {
@@ -3294,7 +3289,7 @@ function setupPlayer() {
 }
 
 // ═══ Nanny Report — 1116 V1 (Design A / Design B, from Figma "Claude V2") ═══
-let rpDay = '07', RP_DESIGN = 'N', VB_DESIGN = 'A';   // VB_DESIGN: Vet Brief layout (A = current, B = revised after validation)
+let rpDay = '07', RP_DESIGN = 'N', VB_DESIGN = 'B';   // VB_DESIGN: Vet Brief layout (A = current, B = revised after validation)
 const A = 'assets/n/', N2 = 'assets/n2/';
 const pad2 = n => String(n).padStart(2, '0');
 const RPM = 11, RP_W0 = 6, RP_FIRST = 7, RP_TODAY = 19, RP_READY = 19;   // December 2026: strip 12/06–12/12 (opens on Sat 12/12), swipe to 12/13–12/19; 12/07 is the 1st day with a report      // week 11/22–11/28: opens on Sat 11/28 (Saturday state; tap Tue 11/24 for the Everyday state); today (Sun 11/29) is still "in the works"
@@ -4085,27 +4080,28 @@ function vbBSeries(n, dir, pct, avg, key, endDay) {
   h = h.slice(-n); const m = h.reduce((x, y) => x + y, 0) / h.length, k = (dir === 'up' ? 1 : dir === 'down' ? -1 : 0) * Math.max(pct, 8) / 100 * (n <= 7 ? .9 : 1.4);
   return h.map((x, i) => Math.max(1, Math.round(x / m * avg * (1 + k * (i / Math.max(1, n - 1) - .5)))));
 }
-function vbBChart(D, m, idx) {
-  const n = D.n, W = 274, H = 43.2, v = m.series, hi = Math.max(...v), lo0 = Math.min(...v), lo = lo0 === hi ? hi - 1 : lo0;   // plot = 43.2 high between the two gridlines (Figma); the area fades out below to 50.6
+function vbBChart(D, m, idx) {   // responsive: the plot fills the card (30px axis column on the left, 6px on the right) at any screen width
+  const n = D.n, W = 274, H = 43.2, v = m.series, hi = Math.max(...v), lo0 = Math.min(...v), lo = lo0 === hi ? hi - 1 : lo0;
   const X = i => n === 1 ? 0 : i * W / (n - 1), Y = x => H * (1 - (x - lo) / (hi - lo));
   const pts = v.map((x, i) => [X(i), Y(x)]), line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
-  const dash = Math.min(H, Math.max(0, Y(m.prev))), gid = 'vbBg' + idx;
+  const dash = Math.min(H, Math.max(0, Y(m.prev))), gid = 'vbBg' + idx, ne = 'vector-effect="non-scaling-stroke"';
   const ih = v.indexOf(hi), il = v.indexOf(lo0), day = i => new Date(+D.s + i * 864e5);
-  const lab = (cls, mx, y, t) => { const x = 30 + mx;   // Figma: left-half markers start the label 4px before the marker, right-half markers end the label on it
-    return '<p class="' + cls + '" style="margin:0;top:' + y + 'px;' + (mx > 137 ? 'right:' + (310 - x - 4).toFixed(1) + 'px;text-align:right' : 'left:' + Math.max(0, x - 4).toFixed(1) + 'px') + '">' + t + '</p>'; };
-  const mk = q => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5.5" fill="#5170D7" stroke="#fff" stroke-width="2"/>';
+  const PW = 'calc(100% - 36px)';
+  const lab = (mx, y, t) => { const f = (mx / W).toFixed(4);   // Figma: left-half markers start the label 4px before the marker, right-half markers end the label on it
+    return '<p class="lb" style="margin:0;top:' + y + 'px;' + (mx > 137 ? 'right:calc(6px + ' + PW + ' * ' + (1 - f).toFixed(4) + ' - 4px);text-align:right' : 'left:calc(30px + ' + PW + ' * ' + f + ' - 4px)') + '">' + t + '</p>'; };
+  const mk = q => '<i class="mk2" style="left:calc(30px + ' + PW + ' * ' + (q[0] / W).toFixed(4) + ');top:' + (27.4 + q[1]).toFixed(2) + 'px"></i>';
   const tx = (x, y, t) => '<p class="ax" style="margin:0;left:' + x + 'px;top:' + y + 'px">' + t + '</p>';
   const ticks = [0, 1, 2, 3].map(j => Math.round(j * (n - 1) / 3));
   return '<div class="vbB-ch">' +
-    '<svg class="vbB-sv" width="274" height="50.6" viewBox="0 0 274 50.6" style="left:30px;top:27.4px;overflow:visible" aria-hidden="true">' +
+    '<svg class="vbB-sv" viewBox="0 0 274 50.6" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="-13" x2="0" y2="46" gradientUnits="userSpaceOnUse"><stop offset=".48" stop-color="#8FBDD6"/><stop offset="1" stop-color="#8FBDD6" stop-opacity="0"/></linearGradient></defs>' +
-      '<path d="M0 0.5H274M0 ' + (H - .5) + 'H274" stroke="#ECEAF2" stroke-linecap="round"/>' +
+      '<path d="M0 0.5H274M0 ' + (H - .5) + 'H274" stroke="#ECEAF2" stroke-linecap="round" ' + ne + '/>' +
       '<path d="' + line + 'V50.6H0Z" fill="url(#' + gid + ')" fill-opacity=".2"/>' +
-      '<path d="M0 ' + dash.toFixed(1) + 'H274" stroke="#1E7BAC" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>' +
-      '<path d="' + line + '" stroke="#8FBDD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' + mk(pts[ih]) + mk(pts[il]) +
-    '</svg>' +
+      '<path d="M0 ' + dash.toFixed(1) + 'H274" stroke="#1E7BAC" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" ' + ne + '/>' +
+      '<path d="' + line + '" stroke="#8FBDD6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" ' + ne + '/>' +
+    '</svg>' + mk(pts[ih]) + mk(pts[il]) +
     tx(0, 21.51, Math.round(hi)) + tx(0, 64.71, Math.round(lo)) +
-    lab('lb', pts[ih][0], 4.67, 'High ' + Math.round(hi) + ' (' + vbBd(day(ih)) + ')') + lab('lb', pts[il][0], 76.87, 'Low ' + Math.round(lo0) + ' (' + vbBd(day(il)) + ')') +
+    lab(pts[ih][0], 4.67, 'High ' + Math.round(hi) + ' (' + vbBd(day(ih)) + ')') + lab(pts[il][0], 76.87, 'Low ' + Math.round(lo0) + ' (' + vbBd(day(il)) + ')') +
     '<div class="tk">' + ticks.map(i => '<span>' + vbBd(day(i)) + '</span>').join('') + '</div>' +
     '</div>';
 }
@@ -4533,8 +4529,8 @@ document.addEventListener('touchmove', function(e) { if (e.touches.length > 1) e
 <button id="dp-toggle" aria-label="Show designs">Designs</button>
 <aside id="design-panel" aria-label="Design versions"><h4>Nanny Report Optimization</h4>
   <button data-v="O">Current Design</button>
-  <button data-v="A" class="on">Design A</button>
-  <button data-v="B">Design B<small>(revised after validation)</small></button>
+  <button data-v="A">Design A</button>
+  <button data-v="B" class="on">Design B<small>(revised after validation)</small></button>
 </aside>
 <script>
 const dpPanel = document.getElementById('design-panel'), dpTog = document.getElementById('dp-toggle');
