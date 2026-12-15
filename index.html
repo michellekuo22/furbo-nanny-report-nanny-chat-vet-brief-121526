@@ -1392,7 +1392,7 @@ img { display: block; }
 .vbB-ask small { display: block; font-size: 10px; line-height: 14px; color: #6E6E6E; }
 .vbB-cards { display: flex; flex-direction: column; gap: 10px; }
 .vbB-card { display: flex; flex-direction: column; padding: 12px 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px #4343430f; overflow: hidden; }
-.vbB-card .hd { display: flex; align-items: flex-start; justify-content: space-between; height: 37px; margin: 0; padding: 0; }
+.vbB-card .hd { display: flex; align-items: flex-start; justify-content: space-between; height: 45px; margin: 0; padding: 0; }
 .vbB-card .hd b { font-size: 16px; line-height: 22px; font-weight: 700; color: #AE8A79; }
 .vbB-card .hd span { display: flex; flex-direction: column; align-items: flex-end; color: #434343; }
 .vbB-card .hd strong { font-size: 22px; line-height: 26px; font-weight: 700; margin-bottom: -2px; }
@@ -4089,7 +4089,15 @@ function vbBSeries(n, dir, pct, avg, key, endDay) {
 function vbBChart(D, m, idx) {   // responsive: the plot fills the card (30px axis column on the left, 6px on the right) at any screen width
   const n = D.n, W = 274, H = 43.2, v = m.series, hi = Math.max(...v), lo0 = Math.min(...v), lo = lo0 === hi ? hi - 1 : lo0;
   const X = i => n === 1 ? 0 : i * W / (n - 1), Y = x => H * (1 - (x - lo) / (hi - lo));
-  const pts = v.map((x, i) => [X(i), Y(x)]), line = pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+  const pts = v.map((x, i) => [X(i), Y(x)]);
+  const line = (() => {   // smooth monotone-cubic curve through the same points: softer than straight segments, never overshoots, so every High / Low stays exactly where it is
+    const k = pts.length; if (k < 3) return pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+    const dx = [], sl = []; for (let i = 0; i < k - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; sl[i] = (pts[i + 1][1] - pts[i][1]) / dx[i]; }
+    const t = [sl[0]]; for (let i = 1; i < k - 1; i++) t[i] = sl[i - 1] * sl[i] <= 0 ? 0 : (sl[i - 1] + sl[i]) / 2; t[k - 1] = sl[k - 2];
+    for (let i = 0; i < k - 1; i++) { if (sl[i] === 0) { t[i] = 0; t[i + 1] = 0; } else { const a = t[i] / sl[i], b = t[i + 1] / sl[i], h = a * a + b * b; if (h > 9) { const r = 3 / Math.sqrt(h); t[i] = r * a * sl[i]; t[i + 1] = r * b * sl[i]; } } }
+    let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (let i = 0; i < k - 1; i++) { const x0 = pts[i][0], y0 = pts[i][1], x1 = pts[i + 1][0], y1 = pts[i + 1][1], w3 = dx[i] / 3; d += 'C' + (x0 + w3).toFixed(1) + ' ' + (y0 + t[i] * w3).toFixed(1) + ' ' + (x1 - w3).toFixed(1) + ' ' + (y1 - t[i + 1] * w3).toFixed(1) + ' ' + x1.toFixed(1) + ' ' + y1.toFixed(1); }
+    return d; })();
   const dash = Math.min(H, Math.max(0, Y(m.prev))), gid = 'vbBg' + idx, ne = 'vector-effect="non-scaling-stroke"';
   const ih = v.indexOf(hi), il = v.indexOf(lo0), day = i => new Date(+D.s + i * 864e5);
   const PW = 'calc(100% - 36px)';
