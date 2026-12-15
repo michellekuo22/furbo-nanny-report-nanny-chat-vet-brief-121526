@@ -4073,7 +4073,14 @@ function vbBSeries(n, dir, pct, avg, key, endDay) {
     let sh = VBB_SHAPE[key]; sh = Array.from({ length: n }, (_, j) => sh[Math.round(j * 29 / (n - 1))]);
     const lo = Math.min(...sh), hi = Math.max(...sh); sh = sh.map(x => (x - lo) / (hi - lo));
     if (!dir) sh = sh.map(x => .5 + (x - .5) * .4); else if (dir !== VBB_NATIVE[key]) sh = sh.map(x => 1 - x);
-    const [rh, rl] = VBB_SPREAD[key], H = n === 30 ? VBB_HL[key][0] : avg * rh, L = n === 30 ? VBB_HL[key][1] : avg * rl; return sh.map(x => L + x * (H - L));
+    const [rh, rl] = VBB_SPREAD[key], H = n === 30 ? VBB_HL[key][0] : avg * rh, L = n === 30 ? VBB_HL[key][1] : avg * rl; let arr = sh.map(x => L + x * (H - L));
+    if (key === 'drink' || key === 'bark') {   // peak sits in the middle-right instead of the last day: it eases off a little after the high
+      const p = Math.round(.68 * (n - 1)), top = arr[p], base = Math.min(...arr);
+      const tail = arr.slice(p + 1), tm = tail.reduce((a, b) => a + b, 0) / (tail.length || 1);
+      arr = arr.map((x, i) => i <= p ? Math.min(x, top) : Math.min(top * .995, Math.max(base + (top - base) * .3, top - (top - base) * .5 * (i - p) / (n - 1 - p) + .6 * (x - tm))));
+      const mx = Math.max(...arr), mn = Math.min(...arr); arr = arr.map(x => L + (x - mn) / (mx - mn || 1) * (H - L));
+    }
+    return arr;
   }   // daily values = the report's own bars (so the last 7 days match the Nanny Report), scaled to the average, tilted by the % change
   let h = []; for (let w = Math.ceil(n / 7) - 1; w >= 0; w--) h = h.concat(vbBRep(key, endDay - 7 * w));
   h = h.slice(-n); const m = h.reduce((x, y) => x + y, 0) / h.length, k = (dir === 'up' ? 1 : dir === 'down' ? -1 : 0) * Math.max(pct, 8) / 100 * (n <= 7 ? .9 : 1.4);
