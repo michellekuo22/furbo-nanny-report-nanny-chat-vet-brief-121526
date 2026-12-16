@@ -1005,6 +1005,18 @@ img { display: block; }
   box-shadow: 0 6px 20px rgba(120,130,190,.16); transition: transform .15s; }
 .n2-bar::before { content: ""; position: absolute; inset: -2.5px; border-radius: 42px; background: linear-gradient(120deg, #DAB4FA 0%, #C6C2F8 45%, #A1D0FB 100%); filter: blur(1.4px); z-index: -2; pointer-events: none; }
 .n2-bar::after { content: ""; position: absolute; inset: 0; border-radius: 40px; background: rgba(255,255,255,.97); z-index: -1; pointer-events: none; }   /* Figma Charbar: thin purple-to-blue gradient ring with a soft blur around a near-solid white bar */
+/* Revised design chat bar (Figma Charbar 358x56): 6px cool-gradient ring with 2px blur, 70% white pill, 0 4px 32px shadow */
+.n2-bar.v2 { height: 56px; padding: 4px 7px 4px 12px; box-shadow: 0 4px 32px rgba(0,0,0,.1); }
+.n2-bar.v2::before { inset: -2.5px; border-radius: 42.5px; padding: 0; -webkit-mask: none; mask: none; filter: blur(1.6px); opacity: .85; background: linear-gradient(120deg, #CBA4F5 0%, #C0B6F6 50%, #A3C0F4 100%); }
+.n2-bar.v2::after { background: rgba(255,255,255,.99); box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+.n2-bar.v2 .av2 { position: relative; width: 48px; height: 48px; flex: none; }
+.n2-bar.v2 .av2 .face { position: absolute; inset: 0; width: 48px; height: 48px; object-fit: cover; filter: saturate(1.25) contrast(1.04); }
+.n2-bar.v2 .av2.old { background: radial-gradient(circle at 50% 40%, #fff 0%, #ECE7FB 70%, #DCE7FA 100%); overflow: hidden; }
+.n2-bar.v2 .av2.old .face { inset: auto; left: -5.4px; top: -6px; width: 58.8px; height: 58.8px; object-fit: fill; filter: none; max-width: none; }
+.n2-bar.v2 .av2 .ey { position: absolute; width: 2.861px; height: 3.179px; overflow: hidden; pointer-events: none; }
+.n2-bar.v2 .av2 .ey img { position: absolute; max-width: none; height: 1085.92%; width: 1212.9%; left: -663.71%; top: -320.22%; }
+.n2-bar.v2 .av2 .e1 { left: 19.07px; top: 17.17px; }
+.n2-bar.v2 .av2 .e2 { left: 26.38px; top: 18.12px; }
 .n2-bar:active { transform: scale(.985); }
 .n2-bar .at { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; }
 .n2-bar .at img { width: 28px; height: 28px; }
@@ -3524,7 +3536,11 @@ const rngLabel = r => { const f = d => NE_MS3[d.getMonth()] + ' ' + d.getDate() 
 const MON = 'Dec.';
 const dnum = (d, off) => { const dt = new Date(2026, RPM, +d - off); return ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'][dt.getMonth()] + ' ' + pad2(dt.getDate()) + ', ' + dt.getFullYear(); };
 let HL_OPT = 'D';   // DRAFT: where the single "edit health log" control sits (A = title row icon, B = "Logged today" row icon, C = Edit pill)
-function n2Bar() {   // Figma "Nanny Report_A_Final": chat bar with a gradient glow, paperclip, placeholder and the Nanny avatar
+function n2Bar() {   // Revised: new Figma Chatbar + new Nanny avatar; Current: the original (softer-gradient) bar
+  if (VB_DESIGN !== 'B') return n2BarOld();
+  return '<div class="n2-bar v2" role="button" tabindex="0" aria-label="Log Archie’s health with Nanny" data-open-nanny><span class="at"><img src="assets/n2_attach2.svg" alt=""></span><span class="ph">Log Archie’s health with Nanny!</span><span class="av2"><img class="face" src="assets/n2_nanny_avatar2.png" alt=""><i class="ey e1"><img src="assets/n2_eye_modi.png" alt=""></i><i class="ey e2"><img src="assets/n2_eye_modi.png" alt=""></i></span></div>';
+}
+function n2BarOld() {   // Figma "Nanny Report_A_Final": chat bar with a gradient glow, paperclip, placeholder and the Nanny avatar
   return '<div class="n2-bar" role="button" tabindex="0" aria-label="Log Archie’s health with Nanny" data-open-nanny><span class="at"><img src="assets/attach.svg" alt=""></span><span class="ph">Log Archie’s health with Nanny!</span><i class="av"><img src="assets/nanny_idle.webp" alt=""></i></div>';
 }
 function n2Banner() {   // banner, exactly as the Figma: gradient, two multiply glows, masked Nanny avatar peeking in, 14px bold white text, 32px arrow
