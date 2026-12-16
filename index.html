@@ -1110,6 +1110,10 @@ img { display: block; }
 .n2-vet.open .n2-cd { display: none; }   /* the options list is open: hide the start / end boxes */
 .n2-dd button { display: block; width: 100%; text-align: left; padding: 7px 12px; font-size: 14px; line-height: 20px; font-weight: 400; color: #434343; }
 .n2-dd button.sel span { font-weight: 700; }
+.n2-vet.cur .rp-sel { min-height: 40px; height: 40px; padding: 10px 8px 10px 12px; border-radius: 8px; }
+.n2-vet.cur .rp-sel .sel-tx b { font-size: 16px; line-height: 22px; }
+.n2-vet.cur .n2-dd { border-radius: 8px; }
+.n2-vet.cur .n2-dd button { padding: 6px 12px; font-size: 14px; line-height: 20px; }
 .n2-dd button small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: #7C7C7C; }
 .sh2 { position: absolute; inset: 0; z-index: 96; display: none; }
 .sh2.show { display: block; }
@@ -3577,12 +3581,14 @@ function n2Health() {
   const head = '<div class="n2-hh"><b>Health Log</b>' + (log.length && HL_OPT === 'A' ? penBtn : log.length && HL_OPT === 'C' ? editPill : '') + '</div>';
   return '<div class="n2-card n2-health">' + head + '<div class="n2-hrow">' + HL.map(([n, f, k]) => '<button class="n2-hi" data-hlopen="' + k + '"><img src="' + N2 + f + '.png' + '" alt=""><span>' + n + '</span></button>').join('') + '</div>' + logged + '</div>';
 }
-const VET_OPTS = ['Last 7 days', 'Last 14 days', 'Last 30 days'];
+const VET_OPTS = ['Last 7 days', 'Last 14 days', 'Last 30 days'], VET_OPTS_CUR = ['Last 7 days', 'Last 14 days', 'Last 30 days', 'Custom dates'];
 const VET_M = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'];
 const vetOptDates = o => { const n = o === 'Last 14 days' ? 14 : o === 'Last 30 days' ? 30 : 7, e = new Date(2026, RPM, +rpDay), b = new Date(2026, RPM, +rpDay - (n - 1)), f = d => VET_M[d.getMonth()] + ' ' + d.getDate(); return f(b) + ' - ' + f(e); };   // the dates each preset covers, ending on the day being viewed
 function n2Vet() {
-  return '<div class="rp-vet n2-vet"><div class="t"><b>Vet Brief</b><span>Share Archie’s trend and logs to your vet.</span></div><div class="r"><button class="rp-sel" data-vetsel><img src="' + N2 + 'cal_dark.svg' + '" alt="" width="24" height="24"><span class="sel-tx"><b>' + VET_OPT + '</b><small>' + vetOptDates(VET_OPT) + '</small></span><svg class="sel-ud" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/></svg></button><button class="rp-gen" data-vetgen>Generate</button></div>' +
-    (VET_OPT === 'Custom dates' ? cdMarkup() : '') + '<div class="n2-dd">' + VET_OPTS.map(o => '<button class="' + (o === VET_OPT ? 'sel' : '') + '" data-vetopt="' + o + '"><span>' + o + '</span><small>' + vetOptDates(o) + '</small></button>').join('') + '</div><img class="vsp" src="' + N2 + 'fig_star2.svg" alt=""></div>';
+  const cur = VB_DESIGN !== 'B';   // Current design keeps the previous dropdown: one-line selector, plain options incl. Custom dates, no date hints
+  if (!cur && VET_OPT === 'Custom dates') VET_OPT = 'Last 7 days';
+  return '<div class="rp-vet n2-vet' + (cur ? ' cur' : '') + '"><div class="t"><b>Vet Brief</b><span>Share Archie’s trend and logs to your vet.</span></div><div class="r"><button class="rp-sel" data-vetsel><img src="' + N2 + 'cal_dark.svg' + '" alt="" width="24" height="24"><span class="sel-tx"><b>' + VET_OPT + '</b>' + (cur ? '' : '<small>' + vetOptDates(VET_OPT) + '</small>') + '</span><svg class="sel-ud" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/></svg></button><button class="rp-gen" data-vetgen>Generate</button></div>' +
+    (VET_OPT === 'Custom dates' ? cdMarkup() : '') + '<div class="n2-dd">' + (cur ? VET_OPTS_CUR : VET_OPTS).map(o => '<button class="' + (o === VET_OPT ? 'sel' : '') + '" data-vetopt="' + o + '"><span>' + o + '</span>' + (cur ? '' : '<small>' + vetOptDates(o) + '</small>') + '</button>').join('') + '</div><img class="vsp" src="' + N2 + 'fig_star2.svg" alt=""></div>';
 }
 // ── Health Log sheet ──
 const hlHas = () => !!(HLS.medList.length || HLS.weight || HLS.foodList.length || HLS.foodChip || HLS.food || HLS.vac.length || HLS.vacList.length || HLS.vacOther.trim() || HLS.med || HLS.dose || HLS.medChip || HLS.note);
