@@ -3502,10 +3502,11 @@ function n2Page(d) {
   if (RP_DESIGN === 'O' || +d < RP_FIRST) return n2PageO(d);   // 12/06 (before the 1st day) keeps the old Nanny Report style
   const sec = (t, inner, beta) => n2Sec(t + (beta ? BETA : ''), inner);   // Activity + Barking are only BETA with Premium (similar-dogs comparison); Eating & Drinking always
   const top = '<div class="n2-top-grp">' + n2Diary(d) + (PREMIUM ? n2Week(d) : '') + '</div>';
-  return '<div class="n2">' + n2Bar() + top +
+  const barTop = VB_DESIGN === 'B';   // Design B: chat bar under the day strip (Figma); Design A: back above the Vet Brief
+  return '<div class="n2">' + (barTop ? n2Bar() : '') + top +
     sec('Activity', '<div class="n2-card n2-stk n2-stk16">' + n2Act(d) + '</div>', PREMIUM) + sec('Eating &amp; Drinking', n2ED(d), true) +
     sec('Barking', '<div class="n2-card n2-stk n2-stk16 n2-bm">' + n2Bark(d) + '</div>', PREMIUM) +
-    '<div class="n2-fix">' + n2Vet() + '</div></div>';   // Vet Brief at the bottom (Figma); Nanny chat bar sits under the day strip
+    '<div class="n2-fix">' + (barTop ? '' : n2Bar()) + n2Vet() + '</div></div>';   // Vet Brief at the bottom (Figma); Nanny chat bar sits under the day strip
 }
 
 // ═══ Health Log + Vet Brief (Figma "Claude Vet Brief") ═══
@@ -4543,7 +4544,7 @@ document.addEventListener('touchmove', function(e) { if (e.touches.length > 1) e
 <button id="dp-toggle" aria-label="Show designs">Designs</button>
 <aside id="design-panel" aria-label="Design versions"><h4>Nanny Report Optimization</h4>
   <button data-v="O">Current Design</button>
-  <button data-v="A">Design A</button>
+  <button data-v="A">Design A<small>(validation design)</small></button>
   <button data-v="B" class="on">Design B<small>(revised after validation)</small></button>
 </aside>
 <script>
